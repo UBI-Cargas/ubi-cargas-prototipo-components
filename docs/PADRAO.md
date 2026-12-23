@@ -101,7 +101,7 @@ A marca oficial é a "Serra adiante", versão 1.0. Os arquivos estão em `docs-s
 
 ## Publicação em /design-system
 
-`npm run build:prototipo -- ../ubi-cargas-prototipo` gera a página e copia para o repositório do protótipo (`design-system.html`, `design-system-assets/` e `marca/`). Depois, siga o `AGENTS.md` de lá: validar, enviar para `dev` e integrar em `main`.
+`npm run build:prototipo -- ../ubi-cargas-prototipo` gera a página e copia para o repositório do protótipo (`design-system.html`, `design-system-assets/`, `exemplos/` e `marca/`). Depois, siga o `AGENTS.md` de lá: validar, enviar para `dev` e integrar em `main`.
 
 O repositório `ubi-cargas-prototipo-components` tem duas branches: `codigo-fonte`, com este projeto, e `main`, que é o site no GitHub Pages. A `main` recebe só o conteúdo de `dist/` do protótipo (sem `_headers`, com um arquivo vazio `.nojekyll`). Ele é público: nunca envie para lá documentos internos, scripts ou credenciais.
 

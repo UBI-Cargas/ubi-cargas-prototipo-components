@@ -10,7 +10,7 @@ if (!alvo) console.log(`${OUT} pronto: copie o conteúdo para a raiz do protóti
 else {
   if (!existsSync(join(alvo, 'scripts/build-homologacao.py'))) throw new Error(`${alvo} não parece o repositório do protótipo`);
   // Os nomes em design-system-assets mudam a cada versão, por isso a pasta é refeita.
-  for (const pasta of ['design-system-assets', 'marca']) rmSync(join(alvo, pasta), { recursive: true, force: true });
+  for (const pasta of ['design-system-assets', 'marca', 'exemplos']) rmSync(join(alvo, pasta), { recursive: true, force: true });
   cpSync(OUT, alvo, { recursive: true });
   console.log(`/design-system atualizado em ${alvo}`);
 }
