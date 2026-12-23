@@ -10,6 +10,7 @@ import pkg from '../package.json';
 import { CATEGORIES, ENTRIES, FOUNDATIONS, TEMPLATES, type Entry } from './catalog';
 import { Code } from './code';
 import { Foundation } from './foundations';
+import { Playground, PromptTab } from './playground';
 import { exampleCode, propsOf } from './source';
 import '../src/styles/tokens.css';
 import '../src/styles/components.css';
@@ -21,12 +22,13 @@ function Home() {
   const [cat, setCat] = useState(['Todos']);
   const [q, setQ] = useState('');
   const list = ENTRIES.filter((e) => (cat[0] === 'Todos' || e.category === cat[0]) && normalizeText(`${e.name} ${e.summary} ${e.category}`).includes(normalizeText(q)));
+  const groups = CATEGORIES.filter((c) => list.some((e) => e.category === c));
   return (
     <>
       <section className="hero"><div>
         <div>
           <h1>O padrão de interface do UBI Cargas</h1>
-          <p>{ENTRIES.length} componentes React, tokens e regras para o painel, o admin e o app usarem a mesma linguagem.</p>
+          <p>{ENTRIES.length} componentes e serviços, {TEMPLATES.length} modelos de tela, tokens e regras para o painel, o admin e o app usarem a mesma linguagem.</p>
           <div className="uc-row"><Button variant="accent" size="lg" href="#/fundamentos/comecar">Começar a usar</Button><a href="#/fundamentos/regras">Ler as regras</a></div>
         </div>
         <div className="hero-demo" inert><FreightCard postedAt="há 14 min" saved onSavedChange={() => undefined} headingLevel={2} freight={{ code: 'UBI-4829', cargo: 'Soja a granel', origin: 'Dourados, MS', destination: 'Paranaguá, PR', distanceKm: 1014, weightKg: 37000, price: 15800, advance: 70, specs: ['Bitrem', 'Graneleiro', 'Lona'], company: { name: 'AgroSul Logística', rating: 4.8 } }} /></div>
@@ -34,10 +36,10 @@ function Home() {
       <main id="conteudo" className="wrap">
         <div className="filters"><SearchInput label="Filtrar componentes" value={q} onChange={setQ} />
           <ChipGroup single label="Categoria" value={cat} onChange={setCat} options={['Todos', ...CATEGORIES].map((c) => ({ value: c, label: c }))} /></div>
-        <h2 className="count" role="status">{plural(list.length, 'componente')}</h2>
-        {list.length ? <ul className="gallery">{list.map((e) => { const Demo = e.examples[0]?.[1]; return (
+        <h2 className="count" role="status">{plural(list.length, 'item', 'itens')}</h2>
+        {list.length ? groups.map((g) => <section key={g}>{groups.length > 1 && <h2>{g}</h2>}<ul className="gallery">{list.filter((e) => e.category === g).map((e) => { const Demo = e.examples[0]?.[1]; return (
           <li key={e.slug}><div className="thumb" inert><div>{Demo && <Demo />}</div></div><div><h3><a href={link(e)}>{e.name}</a></h3><p>{e.summary}</p></div></li>
-        ); })}</ul> : <StateBox title="Nenhum componente encontrado" action={<Button variant="outline" onClick={() => { setQ(''); setCat(['Todos']); }}>Limpar filtros</Button>} />}
+        ); })}</ul></section>) : <StateBox title="Nenhum componente encontrado" action={<Button variant="outline" onClick={() => { setQ(''); setCat(['Todos']); }}>Limpar filtros</Button>} />}
         <h2>Modelos de tela</h2>
         <ul className="gallery">{TEMPLATES.map((t) => <li key={t.slug}><div className="thumb thumb--page" inert><div><t.component /></div></div><div><h3><a href={`#/modelos/${t.slug}`}>{t.name}</a></h3><p>{t.summary}</p></div></li>)}</ul>
         <h2>Protótipos do produto</h2>
@@ -52,7 +54,6 @@ function Example({ title, id, component: C, bare }: { title: string; id: string;
 }
 
 function Api({ e }: { e: Entry }) {
-  if (!e.api.length) return <p>Veja os tipos no editor.</p>;
   return <div className="uc-stack">{e.api.map((i) => <Card key={i} flush title={i.replace(/Props$/, '')}>
     <DataTable caption={`Propriedades de ${i}`} rows={propsOf(i)} rowKey={(r) => r.name} columns={[
       { key: 'name', header: 'Propriedade', render: (r) => <><code>{r.name}</code>{r.required && <small> obrigatória</small>}</> },
@@ -69,8 +70,10 @@ function ComponentPage({ e }: { e: Entry }) {
       <PageHeader breadcrumb={<Breadcrumb items={[{ label: 'Componentes', href: '#/' }, { label: e.category }, { label: e.name }]} />} title={e.name} subtitle={e.summary} />
       <Tabs label="Documentação" value={tab} onChange={setTab} tabs={[
         { id: 'exemplos', label: 'Exemplos', content: e.examples.map(([t, C], i) => <Example key={t} id={`ex-${i}`} title={t} component={C} />) },
-        { id: 'api', label: 'API', content: <Api e={e} /> },
+        ...(e.play ? [{ id: 'testar', label: 'Testar', content: <Playground e={e} play={e.play} /> }] : []),
+        ...(e.api.length ? [{ id: 'api', label: 'API', content: <Api e={e} /> }] : []),
         { id: 'uso', label: 'Quando usar', content: <div className="uc-grid"><Card title="Use"><ul className="bullets">{e.use.map((u) => <li key={u}>{u}</li>)}</ul></Card><Card title="Evite"><ul className="bullets">{e.avoid.map((u) => <li key={u}>{u}</li>)}</ul></Card></div> },
+        { id: 'ia', label: 'Prompt para IA', content: <PromptTab e={e} /> },
       ]} />
     </article>{tab === 'exemplos' && toc.length > 1 && <aside><OnThisPage items={toc} /></aside>}</div>
   );
@@ -101,9 +104,9 @@ function App() {
     ...FOUNDATIONS.map((f) => ({ id: `#/fundamentos/${f.slug}`, label: f.name, group: 'Fundamentos' })), ...TEMPLATES.map((t) => ({ id: `#/modelos/${t.slug}`, label: t.name, group: 'Modelo' })),
   ];
   const groups = [
-    { label: 'Fundamentos', items: FOUNDATIONS.map((f) => ({ label: f.name, href: `#/fundamentos/${f.slug}`, active: f === foundation })) },
-    { label: 'Modelos', items: TEMPLATES.map((t) => ({ label: t.name, href: `#/modelos/${t.slug}`, active: t === template })) },
-    ...CATEGORIES.map((c) => ({ label: c, items: ENTRIES.filter((e) => e.category === c).map((e) => ({ label: e.name, href: link(e), active: e === entry })) })),
+    { label: 'Fundamentos', open: !!foundation, items: FOUNDATIONS.map((f) => ({ label: f.name, href: `#/fundamentos/${f.slug}`, active: f === foundation })) },
+    { label: 'Modelos', open: !!template, items: TEMPLATES.map((t) => ({ label: t.name, href: `#/modelos/${t.slug}`, active: t === template })) },
+    ...CATEGORIES.map((c) => ({ label: c, open: entry?.category === c, items: ENTRIES.filter((e) => e.category === c).map((e) => ({ label: e.name, href: link(e), active: e === entry })) })),
   ];
   return (
     <ToastProvider>

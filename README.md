@@ -26,7 +26,7 @@ npm run package
 No projeto do produto:
 
 ```powershell
-npm install ../ubi-cargas-components/ubi-cargas-components-0.1.0.tgz
+npm install ../ubi-cargas-components/ubi-cargas-components-0.2.0.tgz
 ```
 
 Instale o `.tgz`, não a pasta: pela pasta, o projeto carrega dois Reacts e quebra.

@@ -106,8 +106,8 @@ export function Topbar({ logo, items = [], end, tone = 'light' }: TopbarProps) {
 }
 
 export interface SidebarProps {
-  /** Grupos `{ label, items }`. */
-  groups: readonly { label: string; items: readonly NavItem[] }[];
+  /** Grupos `{ label, items, open }`. Com `collapsible`, `open: false` começa fechado. */
+  groups: readonly { label: string; items: readonly NavItem[]; open?: boolean }[];
   /** Nome do menu para leitores de tela. */
   label?: string;
   /** Grupos podem ser recolhidos. */
@@ -121,7 +121,7 @@ export function Sidebar({ groups, label = 'Seções', collapsible }: SidebarProp
       {groups.map((g) => {
         const list = <ul>{g.items.map((i) => <li key={i.href}><Link href={i.href} aria-current={i.active ? 'page' : undefined}>{i.icon}<span>{i.label}</span>{i.badge ? <span className="uc-count">{i.badge}</span> : null}</Link></li>)}</ul>;
         return collapsible
-          ? <details key={g.label} open><summary>{g.label}<ChevronDown aria-hidden /></summary>{list}</details>
+          ? <details key={g.label} open={g.open ?? true}><summary>{g.label}<ChevronDown aria-hidden /></summary>{list}</details>
           : <div key={g.label}><p>{g.label}</p>{list}</div>;
       })}
     </nav>

@@ -137,3 +137,61 @@ export type MaskName = 'cpf' | 'cnpj' | 'telefone' | 'cep' | 'placa';
 export const MASKS: Record<MaskName, (v: string) => string> = {
   cpf: formatCPF, cnpj: formatCNPJ, telefone: formatPhone, cep: formatCEP, placa: formatPlate,
 };
+
+/** Data local em AAAA-MM-DD, o formato que os campos de data usam. */
+export function toISODate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Lê 28/12/2026. Devolve AAAA-MM-DD, ou vazio se a data não existir. */
+export function parseBRDate(v: string): string {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v.trim());
+  if (!m) return '';
+  const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return d.getDate() === Number(m[1]) && d.getMonth() === Number(m[2]) - 1 ? toISODate(d) : '';
+}
+
+/** Sim ou Não. Sem valor, "Não informado". */
+export const formatBoolean = (v: boolean | null | undefined, yes = 'Sim', no = 'Não') => (v == null ? 'Não informado' : v ? yes : no);
+
+/** Só os números: "(67) 9999" → "679999" */
+export const onlyDigits = digits;
+
+/** Só letras e espaços, com acento: "José 3º" → "José " */
+export const onlyLetters = (v: string) => v.replace(/[^\p{L}\s]/gu, '');
+
+/** Corta no limite, sem quebrar palavra, e põe reticências. */
+export function truncateText(v: string, max: number): string {
+  if (v.length <= max) return v;
+  const cut = v.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/** Texto para valor ausente: nulo, indefinido ou vazio. */
+export const orElse = (v: string | number | null | undefined, fallback = 'Não informado') => (v == null || v === '' ? fallback : String(v));
+
+/** Nome próprio: "JOÃO DA SILVA" → "João da Silva" */
+export const properName = (v: string) =>
+  v.toLocaleLowerCase('pt-BR').replace(/\S+/g, (w, i: number) => (i > 0 && /^(d[aeo]s?|e)$/.test(w) ? w : w.charAt(0).toLocaleUpperCase('pt-BR') + w.slice(1)));
+
+/** Endereço que pode ir para um link: http, https, mailto, tel ou caminho do próprio site. O resto vira "#". */
+export function safeUrl(v: string): string {
+  const u = v.trim();
+  if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
+  return /^(\/(?![/\\])|#|\.{1,2}\/|\?)/.test(u) ? u : '#';
+}
+
+/** Chave de acesso de NF-e ou CT-e em grupos de 4. */
+export const formatAccessKey = (v: string) => digits(v).slice(0, 44).replace(/(\d{4})(?=\d)/g, '$1 ');
+
+/** Confere os 44 dígitos e o verificador da chave de NF-e ou CT-e. */
+export function isValidAccessKey(v: string): boolean {
+  const d = digits(v);
+  if (d.length !== 44) return false;
+  let s = 0;
+  for (let i = 0; i < 43; i++) s += Number(d[42 - i]) * ((i % 8) + 2);
+  const r = s % 11;
+  return Number(d[43]) === (r < 2 ? 0 : 11 - r);
+}

@@ -13,6 +13,7 @@
   --brand-accent-soft: #fdf6df;
   --on-brand-primary: #ffffff;
   --on-brand-accent: #222b26;
+  --logo-ink: #164b35;
   --surface-canvas: #edf0eb;
   --surface-primary: #ffffff;
   --surface-secondary: #f5f7f3;
@@ -112,6 +113,7 @@
   --brand-accent-soft: #3a3016;
   --on-brand-primary: #ffffff;
   --on-brand-accent: #222b26;
+  --logo-ink: #ffffff;
   --surface-canvas: #0f1a15;
   --surface-primary: #16241d;
   --surface-secondary: #1b2b23;
@@ -183,6 +185,7 @@
     --brand-accent-soft: #3a3016;
     --on-brand-primary: #ffffff;
     --on-brand-accent: #222b26;
+    --logo-ink: #ffffff;
     --surface-canvas: #0f1a15;
     --surface-primary: #16241d;
     --surface-secondary: #1b2b23;

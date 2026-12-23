@@ -2,7 +2,7 @@
 import * as lib from '@ubi-cargas/components';
 
 const examples = Object.values(import.meta.glob<string>('./examples/*.tsx', { query: '?raw', import: 'default', eager: true }));
-const sources = Object.values(import.meta.glob<string>('../src/{components,freight}/*.tsx', { query: '?raw', import: 'default', eager: true })).map((s) => s.replace(/\r/g, ''));
+const sources = Object.values(import.meta.glob<string>(['../src/{components,freight}/*.tsx', '../src/util.tsx'], { query: '?raw', import: 'default', eager: true })).map((s) => s.replace(/\r/g, ''));
 
 // O nome vem do export, porque o build encurta Function.name.
 const names = new Map(Object.values(import.meta.glob<Record<string, unknown>>('./examples/*.tsx', { eager: true })).flatMap((m) => Object.entries(m).map(([n, fn]) => [fn, n] as const)));
@@ -15,14 +15,14 @@ export function exampleCode(component: unknown): string {
     const start = file.indexOf(`export function ${name}(`);
     if (start < 0) continue;
     let body = file.slice(start, file.indexOf('\n}\n', start) + 2);
-    // Traz junto as constantes do arquivo que o exemplo usa.
-    for (const m of file.matchAll(/^const ([A-Z]+)\b[\s\S]*?^(?:\];|\};)$/gm)) if (new RegExp(`\\b${m[1]}\\b`).test(body)) body = `${m[0]}\n\n${body}`;
+    // Traz junto as constantes e os componentes auxiliares do arquivo que o exemplo usa.
+    for (const m of file.matchAll(/^(?:const ([A-Z]+)\b[\s\S]*?^(?:\];|\};)|function (\w+)\([\s\S]*?^\})$/gm)) if (new RegExp(`\\b${m[1] ?? m[2]}\\b`).test(body)) body = `${m[0]}\n\n${body}`;
     const used = (n: string) => new RegExp(`\\b${n}\\b`).test(body);
     const icons = (/import \{ (.+) \} from 'lucide-react'/.exec(file)?.[1] ?? '').split(', ').filter((n) => n && used(n));
     const types = [...(/import \{ (.+) \} from '@ubi/.exec(file)?.[1] ?? '').matchAll(/type (\w+)/g)].map((m) => m[1] ?? '').filter(used).map((n) => `type ${n}`);
     const imports = [...Object.keys(lib).filter(used).sort(), ...types];
     return [
-      /\buseState\b/.test(body) && `import { useState } from 'react';`,
+      /\buse(State|Effect)\b/.test(body) && `import { ${['useEffect', 'useState'].filter(used).join(', ')} } from 'react';`,
       icons.length && `import { ${icons.join(', ')} } from 'lucide-react';`,
       `import { ${imports.join(', ')} } from '@ubi-cargas/components';`,
       '', body,
@@ -52,4 +52,14 @@ export function propsOf(iface: string): PropRow[] {
     return rows;
   }
   return [];
+}
+
+/** Alternativas de um tipo: união escrita na hora, tipo exportado ou lista de uma constante. */
+export function optionsOf(type: string): string[] {
+  const all = sources.join('\n');
+  const alias = /^[A-Z]\w+$/.test(type) ? new RegExp(`export type ${type} = ([^;]+);`).exec(all)?.[1] : undefined;
+  const from = /^keyof typeof (\w+)$/.exec(alias ?? '')?.[1];
+  if (from) return Object.keys((lib as Record<string, unknown>)[from] as object);
+  const text = alias ?? type;
+  return /^'[^']*'( \| '[^']*')*$/.test(text) ? [...text.matchAll(/'([^']*)'/g)].map((m) => m[1] ?? '') : /^\d+( \| \d+)+$/.test(text) ? text.split(' | ') : [];
 }

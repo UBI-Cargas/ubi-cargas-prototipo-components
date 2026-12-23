@@ -8,7 +8,7 @@
 .hero h1 { margin: 0; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.08; letter-spacing: -0.03em; max-width: 14ch; } .hero > div > div > p { font-size: 17px; max-width: 50ch; margin: 16px 0 26px; }
 .hero .uc-row > a:last-child { color: inherit; font-weight: 600; padding: 12px; } .hero-demo { max-width: 400px; width: 100%; justify-self: end; }
 .filters { display: flex; flex-wrap: wrap; gap: 14px; } .filters .uc-search { flex: 1 1 260px; max-width: 360px; }
-.wrap > h2 { font-size: 20px; margin: 40px 0 14px; } .wrap > h2.count { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin: 20px 0 12px; }
+:is(.wrap, .wrap > section) > h2 { font-size: 20px; margin: 40px 0 14px; } .wrap > h2.count { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin: 20px 0 12px; }
 .gallery { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
 .gallery > li { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); overflow: hidden; } .gallery > li:hover { border-color: var(--text-brand); }
 .gallery > li:focus-within { box-shadow: var(--focus-ring); } .gallery > li > div:last-child { padding: 14px 16px 16px; border-top: 1px solid var(--border-default); flex: 1; }
@@ -34,3 +34,4 @@ code { font: 12.5px ui-monospace, 'Cascadia Code', Consolas, monospace; color: v
 @media (max-width: 860px) { .shell { grid-template-columns: minmax(0, 1fr); } .side { display: none; } .hero > div { grid-template-columns: minmax(0, 1fr); padding: 36px 20px; gap: 28px; } .hero-demo { justify-self: start; } .stage { padding: 16px; } .stage--bare { padding: 0; } }
 @media (max-width: 480px) { .brand small { display: none; } .type-row { grid-template-columns: 1fr; gap: 4px; } }
 .versoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; } .versoes b, .versoes small { display: block; } .versoes b { margin-top: 8px; } .versoes small { color: var(--text-secondary); font-size: 13px; }
+.play { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; } .play-stage { display: grid; align-items: center; min-height: 260px; border-radius: 10px; } .play-stage > * { justify-self: center; } .play-stage > :is(div, section, form, figure, header, article):not(.uc-field > *) { justify-self: stretch; } .play .code { margin-top: 12px; } :is(.play, .prose, .prompt) .code pre { white-space: pre-wrap; } @media (max-width: 1000px) { .play { grid-template-columns: minmax(0, 1fr); } }

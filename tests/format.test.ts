@@ -45,3 +45,22 @@ test('datas sem deslize de fuso', () => {
   expect(f.formatRelative(new Date(2026, 11, 22, 23, 0), now)).toBe('há 1 dia');
   expect(f.formatRelative(new Date(2026, 11, 1), now)).toBe('01/12/2026');
 });
+
+test('datas digitadas, textos e links', () => {
+  expect([f.parseBRDate('28/12/2026'), f.parseBRDate('31/02/2027'), f.parseBRDate('1/1/2027')]).toEqual(['2026-12-28', '', '']);
+  expect(f.properName('JOÃO DA SILVA E SOUZA')).toBe('João da Silva e Souza');
+  expect(f.truncateText('Soja a granel safra 2026', 14)).toBe('Soja a granel…');
+  expect(f.onlyLetters('José 3º!')).toBe('José º');
+  expect([f.formatBoolean(true), f.formatBoolean(null), f.orElse(''), f.orElse(0)]).toEqual(['Sim', 'Não informado', 'Não informado', '0']);
+  expect(['https://a.b', '/x', '#y', 'javascript:alert(1)', '//evil.com', '/\\evil.com', 'data:text/html,x'].map(f.safeUrl)).toEqual(['https://a.b', '/x', '#y', '#', '#', '#', '#']);
+});
+
+test('chave de acesso de CT-e e NF-e', () => {
+  const base = '5026120123456700018857001000004829100048291';
+  const dv = Array.from({ length: 10 }, (_, d) => `${base}${d}`).filter(f.isValidAccessKey);
+  expect(base).toHaveLength(43);
+  expect(dv).toHaveLength(1);
+  expect(f.isValidAccessKey('43171207364617000135550000000120141000120146')).toBe(true);
+  expect(f.isValidAccessKey('43171207364617000135550000000120141000120145')).toBe(false);
+  expect(f.formatAccessKey('4317120736')).toBe('4317 1207 36');
+});

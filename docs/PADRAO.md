@@ -32,6 +32,14 @@ Vale para painel, admin, site e app, feitos por pessoa ou por IA.
 | Tarefa curta sem sair da tela | `Modal` (`drawer` no painel, `sheet` no app) |
 | Comparar meses | `ColumnChart` |
 | Comparar rotas ou clientes | `RankingChart` |
+| Comparar dois períodos | `VariationChart` |
+| Pedir uma data ou um período | `DatePicker`, `DateRangePicker` |
+| Agenda de coletas | `EventCalendar` |
+| Listagem com filtros | `SearchPage` |
+| Abertura do sistema | `Splash` |
+| Espera com a marca | `AnimatedLogo` com `carregando` |
+| Perguntar antes de agir, por código | `useConfirm` |
+| Chamar o servidor | `createApi` |
 
 ## Componente novo
 

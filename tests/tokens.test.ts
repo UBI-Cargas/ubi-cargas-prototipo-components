@@ -27,7 +27,7 @@ test.each(['light', 'dark'] as const)('contraste AA no tema %s', (mode) => {
 test('o CSS só usa tokens que existem e nenhuma cor fixa', () => {
   const css = readFileSync('src/styles/components.css', 'utf8').replace(/url\([^)]*\)/g, '');
   const defined = new Set([...readFileSync('src/styles/tokens.css', 'utf8').matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
-  const local = new Set(['--bg', '--bd', '--fg', '--solid', '--c']);
+  const local = new Set(['--bg', '--bd', '--fg', '--solid', '--c', '--n', '--v', '--per', '--al-ink', '--al-lane']);
   const used = [...css.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!);
   expect([...new Set(used)].filter((v) => !defined.has(v) && !local.has(v))).toEqual([]);
   expect(css.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();

@@ -2,10 +2,12 @@ import { Bookmark, FileText, MapPin, MessageCircle, Search, Sparkles, Star, Truc
 import type { ReactNode } from 'react';
 import { Alert, Breadcrumb, Card, DataTable, DownloadList, PageHeader, formatCEP, formatCNPJ, formatCPF, formatDate, formatDistance, formatMoney, formatPhone, formatPlate, formatWeight, maskCPF, plural } from '@ubi-cargas/components';
 import tokens from '../tokens/tokens.json';
+import { ENTRIES, TEMPLATES } from './catalog';
+import { CHANGELOG } from './changelog';
 import { Code } from './code';
 
 const GROUPS: [string, RegExp][] = [
-  ['Marca', /brand/], ['Superfícies', /^surface/], ['Texto', /^text/], ['Bordas', /^border/], ['Significado', /^(success|warning|danger|info|wpp|ai)-/], ['Gráficos', /^chart/], ['Silhuetas', /^vehicle/],
+  ['Marca', /brand|logo/], ['Superfícies', /^surface/], ['Texto', /^text/], ['Bordas', /^border/], ['Significado', /^(success|warning|danger|info|wpp|ai)-/], ['Gráficos', /^chart/], ['Silhuetas', /^vehicle/],
 ];
 const RULES: [string, string][] = [
   ['Procure antes de criar', 'Se o componente existe aqui, use. Se falta algo, amplie a biblioteca em vez de criar uma versão no produto.'],
@@ -68,7 +70,7 @@ function Formatadores() {
 }
 
 function Comecar() {
-  return <><h2>1. Instale</h2><p>O pacote ainda não foi publicado. Rode <code>npm run package</code> neste projeto e instale o arquivo gerado no produto.</p><Code code="npm install ../ubi-cargas-components/ubi-cargas-components-0.1.0.tgz" />
+  return <><h2>1. Instale</h2><p>O pacote ainda não foi publicado. Rode <code>npm run package</code> neste projeto e instale o arquivo gerado no produto.</p><Code code="npm install ../ubi-cargas-components/ubi-cargas-components-0.2.0.tgz" />
     <h2>2. Ligue ao Next.js</h2><p>No <code>globals.css</code>:</p><Code code={`@import 'tailwindcss';\n@import '@ubi-cargas/components/styles.css';\n@import '@ubi-cargas/components/tailwind.css';`} />
     <p>No <code>layout.tsx</code>, a fonte Inter precisa estar carregada. Um arquivo cliente liga os links e os avisos:</p>
     <Code code={`'use client';\nimport Link from 'next/link';\nimport { ToastProvider, UbiProvider } from '@ubi-cargas/components';\n\nexport function Providers({ children }) {\n  return (\n    <UbiProvider link={Link}>\n      <ToastProvider>{children}</ToastProvider>\n    </UbiProvider>\n  );\n}`} />
@@ -88,8 +90,29 @@ const PRODUTO: [string, string[]][] = [
   ['Movimento', ['Transições de 120 a 200 ms, respeitando quem reduz animações no aparelho.']],
 ];
 
+function contexto() {
+  return `Você vai desenvolver para o UBI Cargas, plataforma que liga motoristas de caminhão a transportadoras.
+Use a biblioteca @ubi-cargas/components. Não crie botão, campo, cartão, tabela, modal ou gráfico próprios.
+
+Regras:
+${RULES.map(([t, d], i) => `${i + 1}. ${t}: ${d}`).join('\n')}
+
+Componentes e serviços:
+${ENTRIES.map((e) => `- ${e.name}: ${e.summary}`).join('\n')}
+
+Se faltar um componente, diga qual e proponha na biblioteca, em vez de criar no produto.`;
+}
+
+function ParaIas() {
+  return <><p>Cole este contexto no início da conversa, ou no arquivo <code>AGENTS.md</code> do projeto. Ele é gerado do catálogo, então está sempre atualizado. Para um componente só, use a aba Prompt para IA da página dele.</p><Code code={contexto()} /></>;
+}
+
+function Novidades() {
+  return <><p>Hoje são {ENTRIES.length} componentes e serviços e {TEMPLATES.length} modelos de tela.</p>{CHANGELOG.map((v) => <section key={v.version}><h2>{v.version}: {v.title}</h2><p><small>{formatDate(v.date)}</small></p>{v.items.map(([g, l]) => <div key={g}><b>{g}</b><ul className="bullets">{l.map((i) => <li key={i}>{i}</li>)}</ul></div>)}</section>)}</>;
+}
+
 const PAGES: Record<string, () => ReactNode> = {
-  comecar: Comecar, cores: Cores, tipografia: Tipografia, 'espaco-e-forma': Forma, 'marca-e-icones': Marca, formatadores: Formatadores,
+  comecar: Comecar, cores: Cores, tipografia: Tipografia, 'espaco-e-forma': Forma, 'marca-e-icones': Marca, formatadores: Formatadores, 'para-ias': ParaIas, novidades: Novidades,
   produto: () => <><p>Padrões operacionais do UBI, válidos para portal, apps e admin.</p>{PRODUTO.map(([t, l]) => <section key={t}><h2>{t}</h2><ul className="bullets">{l.map((i) => <li key={i}>{i}</li>)}</ul></section>)}</>,
   regras: () => <><p>Valem para qualquer tela do UBI, feita por pessoa ou por IA.</p><ol className="rules">{RULES.map(([t, d]) => <li key={t}><h2>{t}</h2><p>{d}</p></li>)}</ol></>,
 };

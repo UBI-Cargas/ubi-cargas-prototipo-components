@@ -1,8 +1,8 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileText, Send } from 'lucide-react';
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Columns3, Download, FileText, Send } from 'lucide-react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { formatNumber, formatPercent, initials } from '../format';
-import { cx, useLink, type Tone } from '../util';
-import { Button } from './forms';
+import { cx, useDismiss, useLink, type Tone } from '../util';
+import { Button, Checkbox } from './forms';
 import { Skeleton, StateBox } from './feedback';
 
 export interface BadgeProps {
@@ -69,42 +69,62 @@ export interface DataTableProps<T> {
   loading?: boolean;
   /** Conteúdo quando não há linhas. */
   empty?: ReactNode;
+  /** Linhas filhas. Liga a tabela em árvore, com botão para abrir cada linha. */
+  getChildren?: (row: T) => readonly T[] | undefined;
+  /** Mostra o botão para escolher as colunas visíveis. */
+  columnPicker?: boolean;
 }
 
-export function DataTable<T>({ caption, columns, rows, rowKey, selected, onSelectedChange, loading, empty }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowKey, selected, onSelectedChange, loading, empty, getChildren, columnPicker }: DataTableProps<T>) {
+  const [open, setOpen] = useState<string[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const picker = useRef<HTMLDivElement>(null);
+  const [choosing, setChoosing] = useState(false);
+  useDismiss(picker, choosing, () => setChoosing(false));
+  const shown = columns.filter((c) => !hidden.includes(c.key));
   const [sort, setSort] = useState<{ key: string; asc: boolean } | null>(null);
   const by = columns.find((c) => c.key === sort?.key)?.sortValue;
-  const sorted = by ? [...rows].sort((a, b) => {
+  const order = (l: readonly T[]) => (by ? [...l].sort((a, b) => {
     const x = by(a), y = by(b);
     return (typeof x === 'string' ? x.localeCompare(String(y), 'pt-BR', { numeric: true }) : x - Number(y)) * (sort?.asc ? 1 : -1);
-  }) : rows;
+  }) : l);
+  const flat = (l: readonly T[], level: number): { row: T; level: number; kids: boolean }[] => order(l).flatMap((row) => {
+    const kids = getChildren?.(row) ?? [];
+    return [{ row, level, kids: kids.length > 0 }, ...(open.includes(rowKey(row)) ? flat(kids, level + 1) : [])];
+  });
   const keys = rows.map(rowKey);
   const marked = selected?.filter((k) => keys.includes(k)).length ?? 0;
   if (loading) return <Skeleton lines={5} />;
   if (!rows.length) return <>{empty ?? <StateBox title="Nenhum registro">Ajuste os filtros para ver mais resultados.</StateBox>}</>;
-  return (
+  const table = (
     <div className="uc-table" tabIndex={0} role="region" aria-label={caption}>
       <table>
         <caption className="uc-sr">{caption}</caption>
         <thead><tr>
           {selected && <th className="uc-cell-check"><input type="checkbox" aria-label="Selecionar todos" checked={marked === keys.length} ref={(el) => { if (el) el.indeterminate = marked > 0 && marked < keys.length; }} onChange={(e) => onSelectedChange?.(e.target.checked ? keys : [])} /></th>}
-          {columns.map((c) => {
+          {shown.map((c) => {
             const on = sort?.key === c.key;
             return <th key={c.key} scope="col" data-align={c.align} aria-sort={on ? (sort.asc ? 'ascending' : 'descending') : undefined}>
               {c.sortValue ? <button type="button" onClick={() => setSort({ key: c.key, asc: on ? !sort.asc : true })}>{c.header}{on ? (sort.asc ? <ArrowUp aria-hidden /> : <ArrowDown aria-hidden />) : <ArrowUpDown aria-hidden />}</button> : c.header}</th>;
           })}
         </tr></thead>
-        <tbody>{sorted.map((r) => {
+        <tbody>{flat(rows, 0).map(({ row: r, level, kids }) => {
           const k = rowKey(r);
           const on = selected?.includes(k);
           return <tr key={k} data-selected={on || undefined}>
             {selected && <td className="uc-cell-check"><input type="checkbox" aria-label={`Selecionar ${k}`} checked={on} onChange={(e) => onSelectedChange?.(e.target.checked ? [...selected, k] : selected.filter((x) => x !== k))} /></td>}
-            {columns.map((c) => <td key={c.key} data-label={c.header} data-align={c.align} data-nowrap={c.nowrap || undefined}>{c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '')}</td>)}
+            {shown.map((c, n) => {
+              const cell = c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '');
+              return <td key={c.key} data-label={c.header} data-align={c.align} data-nowrap={c.nowrap || undefined}>{getChildren && n === 0 ? <span className="uc-branch" style={{ paddingLeft: level * 22 }}>{kids ? <button type="button" aria-expanded={open.includes(k)} aria-label={`Itens de ${k}`} onClick={() => setOpen(open.includes(k) ? open.filter((x) => x !== k) : [...open, k])}><ChevronRight aria-hidden /></button> : <i aria-hidden />}{cell}</span> : cell}</td>;
+            })}
           </tr>;
         })}</tbody>
       </table>
     </div>
   );
+  if (!columnPicker) return table;
+  return <div className="uc-table-wrap"><div ref={picker} className="uc-menu"><Button variant="outline" size="sm" iconLeft={<Columns3 aria-hidden />} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>Colunas</Button>
+    {choosing && <div className="uc-pop is-end" role="group" aria-label="Colunas visíveis">{columns.map((c) => <Checkbox key={c.key} label={c.header} checked={!hidden.includes(c.key)} disabled={shown.length === 1 && !hidden.includes(c.key)} onChange={(e) => setHidden(e.target.checked ? hidden.filter((h) => h !== c.key) : [...hidden, c.key])} />)}</div>}</div>{table}</div>;
 }
 
 export interface KpiCardProps {
@@ -270,6 +290,35 @@ export function LineChart({ label, data, format = (v) => formatNumber(v) }: Line
       </div>
       <figcaption aria-hidden><span>{data[0]?.label}</span><span>{data.at(-1)?.label}</span></figcaption>
       <table className="uc-sr"><caption>{label}</caption><tbody>{data.map((d) => <tr key={d.label}><th scope="row">{d.label}</th><td>{format(d.value)}</td></tr>)}</tbody></table>
+    </figure>
+  );
+}
+
+export interface VariationChartProps {
+  /** Título lido por leitores de tela. */
+  label: string;
+  /** Período anterior `{ label, value }`. */
+  from: { label: string; value: number };
+  /** Período atual `{ label, value }`. */
+  to: { label: string; value: number };
+  /** Topo da escala. Use o mesmo em cartões vizinhos, para comparar. */
+  max?: number;
+  /** Cair é bom, como em tempo de espera ou cancelamentos. */
+  lowerIsBetter?: boolean;
+  /** Formata os números. */
+  format?: (v: number) => string;
+}
+
+export function VariationChart({ label, from, to, max, lowerIsBetter, format = (v) => formatNumber(v) }: VariationChartProps) {
+  const top = max ?? Math.max(from.value, to.value, 1);
+  const diff = to.value - from.value;
+  const good = diff === 0 ? 'same' : diff > 0 !== !!lowerIsBetter ? 'good' : 'bad';
+  const base = Math.min(from.value, to.value);
+  const bar = (p: { label: string; value: number }) => <div><b className="uc-num">{format(p.value)}</b><span style={{ height: `calc((100% - 38px) * ${p.value / top})` }}>{p.value > base && <i style={{ height: `${((p.value - base) / p.value) * 100}%` }} />}</span><small>{p.label}</small></div>;
+  return (
+    <figure className={cx('uc-variation', `is-${good}`)}>
+      <figcaption><b>{label}</b><strong className="uc-num">{diff > 0 ? '+' : diff < 0 ? '-' : ''}{format(Math.abs(diff))}</strong><small>{from.value ? `${diff > 0 ? '+' : ''}${formatPercent((diff / from.value) * 100, 1)}` : 'sem base'} de {from.label} a {to.label}</small></figcaption>
+      <div>{bar(from)}{bar(to)}</div>
     </figure>
   );
 }

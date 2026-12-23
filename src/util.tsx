@@ -34,10 +34,18 @@ export function useControlled<T>(value: T | undefined, initial: T, onChange?: (v
   return [value === undefined ? inner : value, set] as const;
 }
 
+export interface RoleGateProps {
+  /** Perfil ou perfis da pessoa. */
+  role: string | readonly string[];
+  /** Perfis que podem ver. */
+  allow: readonly string[];
+  /** O que mostrar para os demais. */
+  fallback?: ReactNode;
+  children: ReactNode;
+}
+
 /** Mostra o conteúdo só para os perfis permitidos. Não substitui a checagem no servidor. */
-export function RoleGate({ role, allow, fallback = null, children }: {
-  role: string | readonly string[]; allow: readonly string[]; fallback?: ReactNode; children: ReactNode;
-}) {
+export function RoleGate({ role, allow, fallback = null, children }: RoleGateProps) {
   const roles = typeof role === 'string' ? [role] : role;
   return <>{roles.some((r) => allow.includes(r)) ? children : fallback}</>;
 }
