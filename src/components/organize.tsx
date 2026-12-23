@@ -26,20 +26,29 @@ export function SortableList({ label, items, onReorder }: SortableListProps) {
     onReorder(next);
     setSaid(`${items[from]?.label}, posição ${n + 1} de ${ids.length}`);
   };
+  // Escuta a janela, e não o botão: quando a lista se reorganiza, o navegador solta o botão no meio do gesto.
+  const latest = useRef(move);
+  useEffect(() => { latest.current = move; });
+  useEffect(() => {
+    if (!drag) return;
+    const onMove = (e: PointerEvent) => {
+      const rows = [...(list.current?.children ?? [])].map((c) => c.getBoundingClientRect());
+      const over = rows.findIndex((r) => e.clientY < r.bottom);
+      latest.current(drag, over < 0 ? rows.length - 1 : over);
+    };
+    const end = () => setDrag(null);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+  }, [drag]);
   return (
     <>
       <ol ref={list} className="uc-sortable" aria-label={label}>{items.map((i, n) => (
         <li key={i.id} className={drag === i.id ? 'is-dragging' : undefined}>
           <button type="button" aria-label={`Mover ${i.label}. Use as setas para cima e para baixo`}
             onKeyDown={(e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); move(i.id, n + d); } }}
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); setDrag(i.id); }}
-            onPointerMove={(e) => {
-              if (drag !== i.id) return;
-              const rows = [...(list.current?.children ?? [])].map((c) => c.getBoundingClientRect());
-              const over = rows.findIndex((r) => e.clientY < r.bottom);
-              move(i.id, over < 0 ? rows.length - 1 : over);
-            }}
-            onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}><GripVertical aria-hidden /></button>
+            onPointerDown={() => setDrag(i.id)}><GripVertical aria-hidden /></button>
           <span className="uc-num">{n + 1}</span><div>{i.content ?? i.label}</div>
         </li>
       ))}</ol>

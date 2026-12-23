@@ -94,6 +94,24 @@ test('SortableList: setas mudam a ordem e anunciam', async () => {
   expect(screen.getByText('A, posição 2 de 3')).toBeTruthy();
 });
 
+test('SortableList: arrasta por vários lugares em um gesto só', () => {
+  const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const n = [...(this.parentElement?.children ?? [])].indexOf(this);
+    return { top: n * 50, bottom: n * 50 + 50, left: 0, right: 100, width: 100, height: 50, x: 0, y: n * 50 } as DOMRect;
+  });
+  function T() {
+    const [l, setL] = useState(['a', 'b', 'c', 'd']);
+    return <><U.SortableList label="Paradas" items={l.map((i) => ({ id: i, label: i }))} onReorder={setL} /><output>{l.join()}</output></>;
+  }
+  const { container } = render(<T />);
+  fireEvent.pointerDown(screen.getByRole('button', { name: /Mover a/ }));
+  for (const clientY of [70, 120, 190]) fireEvent.pointerMove(window, { clientY });
+  fireEvent.pointerUp(window);
+  fireEvent.pointerMove(window, { clientY: 10 });
+  rect.mockRestore();
+  expect(container.querySelector('output')?.textContent).toBe('b,c,d,a');
+});
+
 test('KanbanBoard: move pelo menu', async () => {
   const move = vi.fn();
   render(<U.KanbanBoard label="Quadro" onMove={move} columns={[{ id: 'x', title: 'Novos', items: [{ id: '1', label: 'João' }] }, { id: 'y', title: 'Acordo', items: [] }]} />);
