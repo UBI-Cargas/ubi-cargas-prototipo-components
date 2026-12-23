@@ -1,0 +1,236 @@
+/* ==========================================================================
+   UBI CARGAS — DESIGN TOKENS CONSOLIDADOS (RODADA 2 · PALETA APROVADA)
+   Paleta oficial selecionada pela gestão:
+     Verde primário:    #164B35
+     Verde secundário:  #287D50
+     Amarelo destaque:  #F2BD38
+     Fundo neutro:      #F5F6F2
+     Texto principal:   #222B26
+   Conformidade: WCAG 2.2 AA/AAA · Pronto para Tailwind CSS v4 (@theme)
+   ========================================================================== */
+
+:root {
+  /* --- Espaçamento (base 4px) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --touch-min: 48px;
+
+  /* --- Cores Semânticas Universais (WCAG 2.2 AA) --- */
+  --sem-success-bg: #e7f5ed;
+  --sem-success-border: #9fd5b6;
+  --sem-success-text: #135234;
+  --sem-success-solid: #287d50;
+
+  --sem-warning-bg: #fdf5dc;
+  --sem-warning-border: #e5c15d;
+  --sem-warning-text: #704900;
+  --sem-warning-solid: #b47300;
+
+  --sem-danger-bg: #fcecec;
+  --sem-danger-border: #eeb4b4;
+  --sem-danger-text: #961b1b;
+  --sem-danger-solid: #b91c1c;
+
+  --sem-info-bg: #e8f1fa;
+  --sem-info-border: #a5c6e8;
+  --sem-info-text: #154975;
+  --sem-info-solid: #1e629c;
+
+  /* --- Canal WhatsApp (harmonizado com #287D50 e contraste AA >= 5.1:1) --- */
+  --wpp-bg: #e6f6ed;
+  --wpp-border: #8cd2ab;
+  --wpp-text: #105532;
+  --wpp-solid: #197a42;
+  --wpp-hover: #136134;
+  --wpp-on-solid: #ffffff;
+
+  /* --- Camada de Apoio IA (claramente separada de fatos confirmados) --- */
+  --ai-bg: #f2effb;
+  --ai-border: #c9bde8;
+  --ai-text: #4b2e8a;
+  --ai-solid: #5a3a9e;
+
+  /* --- Escala Tipográfica --- */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  --leading-tight: 1.16;
+  --leading-snug: 1.3;
+  --leading-normal: 1.48;
+}
+
+/* ==========================================================================
+   IDENTIDADE CONSOLIDADA (PADRÃO) — VERDE #164B35 / #287D50 / #F2BD38
+   ========================================================================== */
+:root,
+[data-theme="ubi-oficial"] {
+  --brand-primary: #164b35;
+  --brand-primary-hover: #103928;
+  --brand-primary-deep: #0c2b1e;
+  --brand-primary-soft: #e7f2ec;
+
+  --brand-secondary: #287d50;
+  --brand-secondary-hover: #1f6540;
+  --brand-secondary-soft: #eaf5ee;
+
+  --brand-accent: #f2bd38;
+  --brand-accent-hover: #dfaa24;
+  --brand-accent-soft: #fdf6df;
+
+  --on-brand-primary: #ffffff;
+  --on-brand-secondary: #ffffff;
+  --on-brand-accent: #222b26;
+
+  --bg-canvas: #edf0eb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5f7f3;
+  --bg-muted: #e3e7df;
+
+  /* --- Hierarquia de 7 Superfícies (Gestalt · Figura e Fundo) --- */
+  --surface-canvas: #edf0eb;        /* 1. Fundo geral perceptível */
+  --surface-primary: #ffffff;       /* 2. Superfícies principais de leitura */
+  --surface-secondary: #f5f7f3;     /* 3. Superfícies secundárias recuadas */
+  --surface-contextual: #e2ebe3;    /* 4. Superfícies contextuais suaves */
+  --surface-interactive: #eef5f0;   /* 5. Superfícies interativas / hover */
+  --surface-selected: #e4efe7;      /* 6. Estados selecionados */
+  --surface-attention: #f8f0d9;     /* 7. Estados de atenção documental/comercial */
+  --surface-unavailable: #f7f8f6;   /* Estado indisponível (salvos encerrados/pausados) */
+  --surface-institutional: #164b35; /* Cabeçalhos comerciais e destaques institucionais */
+
+  --border-default: #d7dfd6;
+  --border-subtle: #e3e9e1;
+  --border-strong: #b4bfb8;
+
+  --text-primary: #222b26;
+  --text-secondary: #46534c;
+  --text-muted: #596760;
+
+  --sidebar-bg: #0e3022;
+  --sidebar-surface: #143d2c;
+  --sidebar-active: #1d563e;
+  --sidebar-text: #edf4f0;
+  --sidebar-muted: #9ab2a6;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+
+  /* Tipografia unificada: Inter em toda a interface (pesos 400 / 500 / 600 / 700) */
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display-tracking: -0.01em;
+  --display-transform: none;
+
+  /* Geometria limpa e equilibrada (sem excesso de cápsulas ou sombras pesadas) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  --border-w: 1px;
+  --accent-bar-w: 3px;
+  --shadow-card: 0 1px 3px rgba(22, 43, 33, 0.05);
+  --shadow-card-hover: 0 4px 12px rgba(22, 43, 33, 0.08);
+  --shadow-raised: 0 4px 14px rgba(22, 43, 33, 0.08);
+  --shadow-modal: 0 20px 48px rgba(15, 36, 26, 0.22);
+  --focus-ring: 0 0 0 3px rgba(22, 75, 53, 0.16);
+}
+
+/* Alternador tipográfico de avaliação (preserva paleta consolidada) */
+[data-font-pair="barlow-source"] {
+  --font-display: 'Barlow', 'Bahnschrift', sans-serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+[data-font-pair="jakarta-plex"] {
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+}
+
+/* ==========================================================================
+   HISTÓRICO (PRESERVADO APENAS PARA CONSULTA — NÃO SELECIONADAS)
+   ========================================================================== */
+[data-theme="eixo-logistico"] {
+  --brand-primary: #0b3948;
+  --brand-primary-hover: #082a36;
+  --brand-primary-deep: #061e26;
+  --brand-primary-soft: #e5eff3;
+  --brand-secondary: #17576c;
+  --brand-accent: #e8aa14;
+  --brand-accent-hover: #ce950b;
+  --brand-accent-soft: #fef6de;
+  --on-brand-primary: #ffffff;
+  --on-brand-accent: #0c1b21;
+  --bg-canvas: #f2f5f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #e8eef2;
+  --bg-muted: #dce5eb;
+  --border-default: #cbd7df;
+  --border-strong: #9bb0bd;
+  --text-primary: #0c1b21;
+  --text-secondary: #334a54;
+  --text-muted: #4e6672;
+  --sidebar-bg: #082833;
+  --sidebar-surface: #0d3644;
+  --sidebar-active: #144b5e;
+  --sidebar-text: #eaf2f5;
+  --sidebar-muted: #98b2bd;
+}
+
+[data-theme="estrada-bruta"] {
+  --brand-primary: #1f2421;
+  --brand-primary-hover: #141816;
+  --brand-primary-deep: #0e110f;
+  --brand-primary-soft: #eaece8;
+  --brand-secondary: #485c35;
+  --brand-accent: #eab308;
+  --brand-accent-hover: #ca9a04;
+  --brand-accent-soft: #fcf5d7;
+  --on-brand-primary: #ffffff;
+  --on-brand-accent: #161917;
+  --bg-canvas: #f3f2ed;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eae8e1;
+  --bg-muted: #dfddd4;
+  --border-default: #cfcdc2;
+  --border-strong: #9f9d91;
+  --text-primary: #161917;
+  --text-secondary: #414540;
+  --text-muted: #595e57;
+  --sidebar-bg: #191d1a;
+  --sidebar-surface: #232824;
+  --sidebar-active: #334028;
+  --sidebar-text: #f1f1ec;
+  --sidebar-muted: #a5aba3;
+}
+
+/* ==========================================================================
+   BLOCO @theme PRONTO PARA TAILWIND CSS v4 (Next.js 15/16)
+   @theme inline {
+     --color-brand: #164b35;
+     --color-brand-secondary: #287d50;
+     --color-brand-accent: #f2bd38;
+     --color-canvas: #f5f6f2;
+     --color-ink: #222b26;
+     --color-ink-muted: #596760;
+     --color-whatsapp: #197a42;
+     --color-ai: #5a3a9e;
+     --font-display: var(--font-display);
+     --font-sans: var(--font-body);
+     --font-mono: var(--font-mono);
+   }
+   ========================================================================== */
