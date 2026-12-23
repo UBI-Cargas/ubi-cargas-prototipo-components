@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-docs
+*.log
+*.tgz
+dist-prototipo
+# Análise interna: não vai para o repositório público
+docs/MAPA-TCE.md

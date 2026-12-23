@@ -1,0 +1,110 @@
+import * as data from './examples/data';
+import * as feedback from './examples/feedback';
+import * as forms from './examples/forms';
+import * as freight from './examples/freight';
+import * as layout from './examples/layout';
+import * as templates from './examples/templates';
+import type { ComponentType } from 'react';
+
+export const CATEGORIES = ['Formulários', 'Retorno', 'Estrutura', 'Navegação', 'Dados', 'Frete'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export interface Entry {
+  slug: string;
+  name: string;
+  category: Category;
+  /** Interfaces de props mostradas na aba API. */
+  api: string[];
+  summary: string;
+  examples: [title: string, component: ComponentType][];
+  use: string[];
+  avoid: string[];
+}
+
+type Ex = [string, ComponentType];
+const e = (category: Category, name: string, summary: string, examples: Ex[], use: string[], avoid: string[], api = [`${name}Props`]): Entry =>
+  ({ slug: name.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase(), name, category, api, summary, examples, use, avoid });
+
+export const ENTRIES: Entry[] = [
+  e('Formulários', 'Button', 'Dispara uma ação. Vira link quando recebe href.', [['Variações', forms.ButtonVariants], ['Tamanhos', forms.ButtonSizes], ['Ícones e estados', forms.ButtonStates], ['Ação destrutiva', forms.ButtonDestructive]],
+    ['Escreva a ação e o objeto: “Publicar frete”.', 'Use um único primary por área da tela.', 'Use o verde do WhatsApp só para abrir conversa.'], ['Rótulos vagos como “OK” e “Clique aqui”.', 'Botão desabilitado sem dizer o que falta.']),
+  e('Formulários', 'Input', 'Campo de texto com rótulo, ajuda, erro e máscaras brasileiras.', [['Básico', forms.InputBasic], ['Máscaras', forms.InputMasks], ['Erro e desabilitado', forms.InputError]],
+    ['Mantenha o rótulo sempre visível.', 'No erro, diga o que corrigir.', 'Para data, use type="date".'], ['Usar o placeholder no lugar do rótulo.', 'Validar antes de a pessoa terminar de digitar.']),
+  e('Formulários', 'Textarea', 'Texto longo, com contador quando há limite.', [['Com limite', forms.TextareaBasic]], ['Use para observações e descrições.'], ['Dados que têm campo próprio, como valor e data.']),
+  e('Formulários', 'Select', 'Escolha única em lista curta. Usa o seletor nativo do aparelho.', [['Básico e com erro', forms.SelectBasic]], ['De 4 a 15 opções conhecidas.'], ['Listas longas: use Combobox.', 'Duas ou três opções: use RadioGroup.']),
+  e('Formulários', 'Combobox', 'Escolha com busca, única ou múltipla.', [['Uma opção', forms.ComboboxSingle], ['Várias opções', forms.ComboboxMultiple]], ['Cidades, clientes e listas longas.', 'Com onSearch, a busca acontece no servidor.'], ['Listas com menos de 5 opções.']),
+  e('Formulários', 'Checkbox', 'Marca itens independentes, com estado parcial.', [['Selecionar todos', forms.CheckboxBasic]], ['Várias escolhas ou um aceite.'], ['Ligar algo na hora: use Toggle.']),
+  e('Formulários', 'RadioGroup', 'Uma escolha entre poucas, todas visíveis.', [['Lista', forms.RadioBasic], ['Cartões', forms.RadioCards]], ['Use cartões quando a escolha muda o resto do formulário.'], ['Mais de 5 opções.']),
+  e('Formulários', 'Toggle', 'Liga ou desliga com efeito imediato.', [['Básico', forms.ToggleBasic]], ['Preferências que valem na hora.'], ['Formulários com botão Salvar: use Checkbox.']),
+  e('Formulários', 'SearchInput', 'Busca com botão de limpar.', [['Básico', forms.SearchBasic]], ['Diga no texto o que dá para buscar.'], ['Usar como campo de cadastro.']),
+  e('Formulários', 'ChipGroup', 'Filtros rápidos que ligam e desligam.', [['Filtros', forms.ChipsBasic]], ['Até 6 filtros mais usados.', 'Use single para alternar entre visões.'], ['Mostrar situação: use Badge.']),
+  e('Formulários', 'FileUpload', 'Envio por toque, clique ou arraste, com checagem de tipo e tamanho.', [['Um arquivo', forms.UploadBasic], ['Vários arquivos', forms.UploadMultiple]], ['Diga formato, limite e como fotografar.', 'Repita a validação no servidor.'], ['Pedir vários documentos diferentes no mesmo campo.']),
+
+  e('Retorno', 'Alert', 'Aviso fixo dentro da página.', [['Significados', feedback.AlertTones], ['Com ação', feedback.AlertAction]], ['Coloque perto do que causou o aviso.', 'Ofereça o próximo passo.'], ['Mais de um aviso do mesmo tipo empilhado.']),
+  e('Retorno', 'Toast', 'Confirmação rápida que some sozinha. Erros ficam até serem fechados.', [['Tipos', feedback.ToastBasic]], ['Confirmar o que acabou de acontecer.', 'Oferecer Desfazer.', 'Coloque ToastProvider uma vez na raiz.'], ['Informação que a pessoa vai precisar reler.'], ['ToastOptions']),
+  e('Retorno', 'Modal', 'Janela sobre a tela, como modal, gaveta ou folha inferior.', [['Modal', feedback.ModalBasic], ['Gaveta e folha', feedback.ModalVariants]], ['Tarefa curta que não perde o contexto.', 'Gaveta no painel, folha no app.'], ['Formulário longo: use uma página.', 'Abrir um modal a partir de outro.']),
+  e('Retorno', 'ConfirmDialog', 'Pede confirmação antes de algo difícil de desfazer.', [['Ação destrutiva', feedback.ConfirmBasic]], ['Cite o item e a consequência.', 'Repita o verbo no botão.'], ['Confirmar ações reversíveis: use Toast com Desfazer.']),
+  e('Retorno', 'Tooltip', 'Dica curta ao passar o mouse ou focar.', [['Básico', feedback.TooltipBasic]], ['Explicar um ícone ou termo.'], ['Informação essencial: no toque a dica não aparece.']),
+  e('Retorno', 'Spinner', 'Espera curta, sem previsão.', [['Básico', feedback.SpinnerBasic]], ['Diga o que está carregando.'], ['Carregamento de página: use Skeleton.']),
+  e('Retorno', 'Skeleton', 'Ocupa o lugar do conteúdo enquanto carrega.', [['Texto e bloco', feedback.SkeletonBasic]], ['Listas, cartões e tabelas.'], ['Esperas com menos de 300 ms.']),
+  e('Retorno', 'StateBox', 'Tela vazia, erro, sem internet e 404.', [['Vazio', feedback.StateEmpty], ['Erro, offline e 404', feedback.StateOthers]], ['Diga o motivo e dê uma saída.'], ['Deixar uma área em branco.']),
+  e('Retorno', 'OfflineBar', 'Faixa de conexão perdida, com a hora dos dados.', [['Básico', feedback.OfflineBasic]], ['Mantenha o conteúdo salvo visível.'], ['Bloquear a tela inteira.']),
+  e('Retorno', 'CookieBanner', 'Consentimento de cookies, com aceitar e recusar no mesmo peso.', [['Básico', feedback.CookieBasic]], ['Carregue medição e marketing só depois do aceite.'], ['Destacar “Aceitar” e esconder “Recusar”.']),
+
+  e('Estrutura', 'Card', 'Agrupa um assunto, com cabeçalho e rodapé opcionais.', [['Superfícies', layout.CardBasic]], ['Um assunto por cartão.', 'flush para tabelas e listas.'], ['Cartão dentro de cartão: use surface="secondary".']),
+  e('Estrutura', 'PageHeader', 'Título da página, contexto e ações.', [['Completo', layout.PageHeaderBasic], ['Simples', layout.PageHeaderSimple]], ['Um por página, com o único h1.'], ['Mais de uma ação primária.']),
+  e('Estrutura', 'Topbar', 'Cabeçalho do sistema. Recolhe o menu conforme a largura.', [['Painel', layout.TopbarLight], ['Institucional', layout.TopbarInstitutional]], ['Claro no painel, institucional no app e no admin.'], ['Mais de 7 itens: use Sidebar.']),
+  e('Estrutura', 'Logo', 'Marca do UBI, que troca para a versão branca no tema escuro.', [['Claro e escuro', layout.LogoBasic]], ['Use os arquivos oficiais.', 'Sobre o verde, use a negativa. Em outros fundos escuros, a branca.'], ['Esticar, recolorir ou redesenhar.']),
+  e('Estrutura', 'Sidebar', 'Menu lateral em grupos.', [['Admin', layout.SidebarBasic]], ['Sistemas com muitas seções.'], ['Sites públicos e app.']),
+  e('Estrutura', 'BottomNav', 'Navegação principal do app.', [['App', layout.BottomNavBasic]], ['De 3 a 5 destinos.'], ['Colocar ações como “Publicar”.']),
+  e('Estrutura', 'Footer', 'Rodapé institucional.', [['Básico', layout.FooterBasic]], ['Site público e landing pages.'], ['Dentro do painel e do app.']),
+  e('Estrutura', 'Tabs', 'Alterna conteúdos do mesmo assunto.', [['Com contagem', layout.TabsBasic]], ['De 2 a 5 abas curtas.'], ['Etapas em ordem: use Steps.']),
+  e('Estrutura', 'Accordion', 'Perguntas ou detalhes que abrem sob demanda.', [['Um por vez', layout.AccordionBasic]], ['Dúvidas frequentes e detalhes secundários.'], ['Esconder algo que todos precisam ler.']),
+  e('Estrutura', 'Steps', 'Progresso em um processo com etapas.', [['Web', layout.StepsBasic], ['App', layout.StepsCompact]], ['De 3 a 6 etapas.', 'compact em telas estreitas.'], ['Processos sem ordem fixa.']),
+
+  e('Navegação', 'Breadcrumb', 'Mostra o caminho até a página.', [['Básico', layout.BreadcrumbBasic]], ['A partir do segundo nível.'], ['No app do motorista.']),
+  e('Navegação', 'DropdownMenu', 'Ações secundárias atrás de um botão.', [['Ações do frete', layout.MenuBasic]], ['Ações menos usadas. A destrutiva por último.'], ['Esconder a ação principal.']),
+  e('Navegação', 'Pagination', 'Divide listas longas em páginas.', [['Com itens por página', layout.PaginationBasic]], ['Tabelas e listas do painel.'], ['Feed do app: carregue mais ao rolar.']),
+  e('Navegação', 'SortControl', 'Escolhe critério e direção da ordem.', [['Básico', layout.SortBasic]], ['Listas em cartões.'], ['Tabelas: ordene pelo cabeçalho.']),
+  e('Navegação', 'LinkList', 'Lista de destinos com descrição.', [['Perfil', layout.LinkListBasic]], ['Menus de perfil e configurações.'], ['Menu principal.']),
+  e('Navegação', 'CommandSearch', 'Busca geral aberta com Ctrl+K.', [['Básico', layout.CommandBasic]], ['Ligue o atalho com useCommandShortcut.'], ['Única forma de chegar a uma página.']),
+  e('Navegação', 'OnThisPage', 'Índice que acompanha a rolagem.', [['Básico', layout.TocBasic]], ['Páginas longas com mais de 3 seções.'], ['Páginas que cabem na tela.']),
+
+  e('Dados', 'Badge', 'Etiqueta de situação.', [['Tons', data.BadgeTones]], ['Texto curto que faça sentido sem a cor.'], ['Botões e filtros: use Button ou ChipGroup.']),
+  e('Dados', 'Avatar', 'Pessoa ou empresa, com foto ou iniciais.', [['Variações', data.AvatarBasic]], ['tone="soft" para empresas em listas.'], ['Só a imagem quando o nome não aparece por perto.']),
+  e('Dados', 'DataTable', 'Tabela com ordenação e seleção. No celular, cada linha vira um bloco.', [['Fretes', data.TableBasic], ['Carregando e vazia', data.TableStates]], ['Números alinhados à direita.', 'Com paginação no servidor, ordene no servidor.'], ['Mais de 7 colunas.']),
+  e('Dados', 'KpiCard', 'Número importante com contexto.', [['Grupo', data.KpiBasic]], ['Um hero por grupo.', 'Diga o período ou a comparação.'], ['Número sem unidade ou sem referência.']),
+  e('Dados', 'Funnel', 'Passagem entre etapas, com a taxa de cada uma.', [['Conversão', data.FunnelBasic]], ['De 3 a 5 etapas em ordem.'], ['Grupos que não derivam um do outro.']),
+  e('Dados', 'StatusList', 'Itens com situação e ação.', [['Análise de cadastro', data.StatusListBasic]], ['Filas curtas de trabalho.'], ['Muitas colunas: use DataTable.']),
+  e('Dados', 'Timeline', 'Histórico e próximos passos em ordem.', [['Viagem', data.TimelineBasic]], ['Acompanhamento da viagem.'], ['Itens sem data ou ordem.']),
+  e('Dados', 'DownloadList', 'Arquivos para baixar.', [['Básico', data.DownloadBasic]], ['Informe formato e tamanho.'], ['Links para páginas: use LinkList.']),
+  e('Dados', 'ColumnChart', 'Compara períodos. Várias séries são empilhadas.', [['Uma série', data.ColumnsBasic], ['Empilhado', data.ColumnsStacked]], ['Até 12 períodos.', 'Até 4 séries.'], ['Nomes longos: use RankingChart.']),
+  e('Dados', 'LineChart', 'Evolução de um valor no tempo.', [['Valor médio', data.LineBasic]], ['Muitos pontos em sequência.'], ['Categorias sem ordem.']),
+  e('Dados', 'RankingChart', 'Ordena do maior para o menor.', [['Rotas', data.RankingBasic]], ['Rotas, cidades e clientes.'], ['Datas.']),
+  e('Dados', 'ProportionBar', 'Partes de um total.', [['Canais', data.ProportionBasic]], ['De 2 a 4 partes.'], ['Pizza com muitas fatias.']),
+  e('Dados', 'Chat', 'Conversa com pessoas e com a IA, no padrão do atendimento por WhatsApp.', [['Conversa', data.ChatBasic]], ['Marque sempre o que foi escrito pela IA.', 'A sugestão preenche o campo e a pessoa revisa.'], ['Enviar a sugestão da IA sem revisão.'], ['ChatThreadProps', 'ChatComposerProps']),
+
+  e('Frete', 'FreightCard', 'O frete em lista. Para o motorista, começa pelo valor. Para a empresa, pelo código.', [['Motorista', freight.FreightDriver], ['Transportadora', freight.FreightCompany]], ['Use sempre este cartão para listar fretes.'], ['Criar outra ordem de informações.'], ['FreightCardProps', 'Freight']),
+  e('Frete', 'FreightStatusBadge', 'Nome e cor oficiais de cada situação.', [['Todas', freight.StatusAll]], ['Fonte única: FREIGHT_STATUS.'], ['Escrever a situação à mão.']),
+  e('Frete', 'RouteLine', 'Coleta e entrega. Quadrado é origem, círculo dourado é destino.', [['Vertical', freight.RouteVertical], ['Horizontal', freight.RouteHorizontal]], ['Cidade e UF, sempre.'], ['Inverter as formas ou as cores.']),
+  e('Frete', 'Price', 'Valor do frete. Sem valor, mostra “A combinar”.', [['Variações', freight.PriceBasic]], ['Passe null quando não houver valor.'], ['Mostrar R$ 0.']),
+  e('Frete', 'PriceBar', 'Valor e ação fixos no rodapé do detalhe.', [['App', freight.PriceBarBasic]], ['Uma única ação.'], ['Telas de lista.']),
+  e('Frete', 'SaveButton', 'Salva um frete.', [['Básico', freight.SaveBasic]], ['O marcador significa salvo.'], ['Usar estrela para salvar.']),
+  e('Frete', 'Rating', 'Nota em uma linha.', [['Básico', freight.RatingBasic]], ['A estrela significa reputação.'], ['Mostrar nota sem avaliações.']),
+  e('Frete', 'Reputation', 'Reputação em destaque no perfil.', [['Perfil', freight.ReputationBasic]], ['Topo do perfil.'], ['Listas: use Rating.']),
+  e('Frete', 'VehicleIcon', 'Silhuetas de 15 veículos e 18 carrocerias.', [['Veículos', freight.VehicleIcons]], ['Escreva o nome junto.'], ['Trocar por emoji ou ícone genérico.']),
+  e('Frete', 'VehiclePicker', 'Escolha de veículos ou carrocerias, por grupo.', [['Veículos', freight.PickerVehicle], ['Carrocerias', freight.PickerBodywork]], ['Cadastro do motorista e requisitos do frete.'], ['Digitação livre do tipo de veículo.']),
+  e('Frete', 'DocumentCard', 'Documento com situação, validade e ação.', [['Situações', freight.DocumentsAll]], ['Calcule a situação com documentStateFromExpiry.', 'Na recusa, diga o motivo.'], ['Mostrar só a cor.']),
+  e('Frete', 'RoleGate', 'Mostra o conteúdo conforme o perfil.', [['Por perfil', freight.RoleBasic]], ['Esconder ações que o perfil não tem.'], ['Usar como segurança: o servidor precisa checar também.'], []),
+];
+
+export const TEMPLATES: { slug: string; name: string; summary: string; component: ComponentType }[] = [
+  { slug: 'lista-de-fretes', name: 'Lista de fretes', summary: 'Painel da transportadora: indicadores, busca, filtros e cartões.', component: templates.ListaDeFretes },
+  { slug: 'publicar-frete', name: 'Publicar frete', summary: 'Formulário em etapas.', component: templates.PublicarFrete },
+  { slug: 'app-do-motorista', name: 'App do motorista', summary: 'Busca de fretes no celular.', component: templates.AppDoMotorista },
+];
+
+export const FOUNDATIONS = [
+  { slug: 'comecar', name: 'Começar' }, { slug: 'regras', name: 'Regras do padrão' }, { slug: 'produto', name: 'Regras de produto' }, { slug: 'cores', name: 'Cores' }, { slug: 'tipografia', name: 'Tipografia' },
+  { slug: 'espaco-e-forma', name: 'Espaço e forma' }, { slug: 'marca-e-icones', name: 'Marca e ícones' }, { slug: 'formatadores', name: 'Formatadores' },
+];

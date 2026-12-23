@@ -1,0 +1,66 @@
+{
+  "name": "@ubi-cargas/components",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Biblioteca de componentes React do UBI Cargas",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "tokens"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./format": {
+      "types": "./dist/types/format.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./tokens": {
+      "types": "./dist/types/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./marca/*": "./dist/marca/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "tokens": "node scripts/build-tokens.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run tokens && vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "package": "npm run build && npm pack",
+    "build:docs": "npm run tokens && vite build",
+    "build:prototipo": "npm run tokens && vite build --mode prototipo && node scripts/prototipo.mjs",
+    "check": "npm run tokens && npm run typecheck && npm run test"
+  },
+  "peerDependencies": {
+    "react": ">=18.3",
+    "react-dom": ">=18.3"
+  },
+  "dependencies": {
+    "lucide-react": "^1.96.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
