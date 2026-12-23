@@ -1,10 +1,10 @@
 {
   "project": "ubi-cargas-prototipo",
-  "version": "v13.5.0",
-  "gitSha": "bad237a",
+  "version": "v13.6.0",
+  "gitSha": "2f5475e",
   "branch": "main",
-  "builtAtUtc": "2026-12-23T20:14:42Z",
+  "builtAtUtc": "2026-12-23T21:14:14Z",
   "environment": "homologacao-ficticia",
-  "fileCount": 44,
-  "totalBytes": 2106125
+  "fileCount": 50,
+  "totalBytes": 2390440
 }
